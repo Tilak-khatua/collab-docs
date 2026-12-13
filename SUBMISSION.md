@@ -13,7 +13,7 @@
 | This submission summary | `SUBMISSION.md` |
 | Automated tests | `tests/` (run `npm test`) |
 | Database schema + migration | `src/db/schema.ts`, `drizzle/` |
-| Live product URL | _add after deploy:_ `https://<your-app>.vercel.app` |
+| Live product URL | **https://collab-docs-chi.vercel.app** |
 | Walkthrough video URL | _see_ `WALKTHROUGH.txt` _(add link)_ |
 
 ## Reviewer access

@@ -5,9 +5,13 @@ rich-text documents. Built as a focused product slice: depth in editing, file
 import, sharing, and access control rather than shallow coverage of every
 Google-Docs feature.
 
-> **Status:** code is type-checked, unit-tested, and builds for production.
-> The live deployment and local run require a Postgres connection string
-> (free Neon database) — see **Setup** below.
+> **Live:** <https://collab-docs-chi.vercel.app> — sign in with any seeded
+> account (`ada@collabdocs.dev`, `grace@collabdocs.dev`, `linus@collabdocs.dev`;
+> no password).
+>
+> **Status:** deployed on Vercel + Neon Postgres and verified live end to end;
+> type-checked, unit-tested (21 tests), and builds for production. Local run
+> requires a Postgres connection string (free Neon database) — see **Setup**.
 
 ---
 
