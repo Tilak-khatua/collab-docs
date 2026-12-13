@@ -38,6 +38,11 @@ describe("htmlToMarkdown", () => {
     expect(htmlToMarkdown("<blockquote><p>a &amp; b</p></blockquote>")).toBe("> a & b\n");
   });
 
+  it("keeps angle brackets inside fenced code blocks", () => {
+    const html = "<pre><code>&lt;script&gt;alert(1)&lt;/script&gt;</code></pre>";
+    expect(htmlToMarkdown(html)).toBe("```\n<script>alert(1)</script>\n```\n");
+  });
+
   it("handles a full document", () => {
     const html =
       "<h1>Doc</h1><p>Intro with <strong>bold</strong>.</p><ul><li><p>x</p></li><li><p>y</p></li></ul>";

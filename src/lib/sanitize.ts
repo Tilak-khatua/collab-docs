@@ -36,6 +36,14 @@ export function sanitizeHtml(dirty: string): string {
     // Only safe link schemes; everything else (javascript:, data:) is dropped.
     allowedSchemes: ["http", "https", "mailto"],
     allowedSchemesAppliedToAttributes: ["href"],
+    // Any link that opens a new tab must not be able to reach back via
+    // window.opener (reverse tabnabbing).
+    transformTags: {
+      a: (tagName, attribs) => ({
+        tagName,
+        attribs: { ...attribs, rel: "noopener noreferrer" },
+      }),
+    },
     // Drop the contents of stripped script/style tags entirely, not just the tag.
     disallowedTagsMode: "discard",
   });

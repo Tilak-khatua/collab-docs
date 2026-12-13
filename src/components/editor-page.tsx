@@ -159,7 +159,7 @@ function SaveIndicator({ status, canEdit }: { status: SaveStatus; canEdit: boole
       icon: <Check className="h-3.5 w-3.5" />,
     },
     error: {
-      text: "Save failed — retrying",
+      text: "Save failed — keep typing to retry",
       cls: "text-red-600",
       icon: <span aria-hidden>!</span>,
     },

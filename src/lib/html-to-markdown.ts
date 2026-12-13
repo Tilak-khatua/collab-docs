@@ -22,10 +22,18 @@ function stripParas(s: string): string {
 export function htmlToMarkdown(html: string): string {
   let s = html.replace(/\r?\n+/g, "");
 
-  // Code blocks first (before inline code / tag stripping).
+  // Code blocks first (before inline code / tag stripping). Their decoded
+  // bodies can contain literal < > that the later tag-stripper would eat, so
+  // stash each fenced block behind a placeholder and restore it at the very end
+  // (after the final tag-strip and entity-decode passes).
+  const codeBlocks: string[] = [];
   s = s.replace(
     /<pre>\s*<code[^>]*>([\s\S]*?)<\/code>\s*<\/pre>/gi,
-    (_m, code: string) => `\n\`\`\`\n${decodeEntities(code).trim()}\n\`\`\`\n\n`,
+    (_m, code: string) => {
+      const token = `\u0000CODEBLOCK${codeBlocks.length}\u0000`;
+      codeBlocks.push(`\n\`\`\`\n${decodeEntities(code).trim()}\n\`\`\`\n\n`);
+      return token;
+    },
   );
 
   // Inline marks (run before block handling so they survive inside blocks).
@@ -71,6 +79,11 @@ export function htmlToMarkdown(html: string): string {
   // Strip any leftover tags except <u>/</u> (kept as inline HTML).
   s = s.replace(/<(?!\/?u\b)[^>]+>/gi, "");
 
-  s = decodeEntities(s).replace(/\n{3,}/g, "\n\n").trim();
+  s = decodeEntities(s);
+
+  // Restore protected code blocks (already decoded — do not re-process them).
+  s = s.replace(/\u0000CODEBLOCK(\d+)\u0000/g, (_m, i: string) => codeBlocks[Number(i)]);
+
+  s = s.replace(/\n{3,}/g, "\n\n").trim();
   return `${s}\n`;
 }

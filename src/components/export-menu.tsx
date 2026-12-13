@@ -37,7 +37,9 @@ function downloadMarkdown(title: string, html: string) {
 }
 
 function printPdf(title: string, html: string) {
-  const win = window.open("", "_blank", "noopener,nonoopener");
+  // No "noopener": that feature forces window.open to return null, and we need
+  // the window reference to write the document and trigger print.
+  const win = window.open("", "_blank");
   if (!win) {
     alert("Allow pop-ups to export as PDF, then try again.");
     return;
