@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #f4f5f7;
+  --color-paper: #ffffff;
+  --color-ink: #1f2430;
+  --color-muted: #6b7280;
+  --color-line: #e5e7eb;
+  --color-accent: #4f46e5;
+  --color-accent-soft: #eef2ff;
+}
+
+html,
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---- Rich-text document content (shared by editor + read-only view) ---- */
+.doc-content {
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: var(--color-ink);
+  word-break: break-word;
+}
+.doc-content:focus {
+  outline: none;
+}
+.doc-content h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 1.2rem 0 0.6rem;
+  line-height: 1.25;
+}
+.doc-content h2 {
+  font-size: 1.55rem;
+  font-weight: 700;
+  margin: 1.1rem 0 0.5rem;
+  line-height: 1.3;
+}
+.doc-content h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 1rem 0 0.4rem;
+}
+.doc-content p {
+  margin: 0.55rem 0;
+}
+.doc-content ul,
+.doc-content ol {
+  margin: 0.55rem 0;
+  padding-left: 1.6rem;
+}
+.doc-content ul {
+  list-style: disc;
+}
+.doc-content ol {
+  list-style: decimal;
+}
+.doc-content li {
+  margin: 0.2rem 0;
+}
+.doc-content a {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+.doc-content blockquote {
+  border-left: 3px solid var(--color-line);
+  padding-left: 1rem;
+  color: var(--color-muted);
+  margin: 0.8rem 0;
+}
+.doc-content code {
+  background: var(--color-accent-soft);
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.3rem;
+  font-size: 0.9em;
+}
+
+/* Empty editor placeholder */
+.doc-content p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--color-muted);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
