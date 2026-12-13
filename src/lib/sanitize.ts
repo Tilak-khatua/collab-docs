@@ -1,8 +1,9 @@
-import DOMPurify from "isomorphic-dompurify";
+import sanitizeHtmlLib from "sanitize-html";
 
 /**
- * Tags/attributes the rich-text editor can produce. Anything else (scripts,
- * event handlers, iframes, style) is stripped so stored + rendered HTML is safe.
+ * Tags the rich-text editor can produce. Anything else (scripts, event
+ * handlers, iframes, style, images) is stripped so stored + rendered HTML is
+ * safe. Runs server-side only (tRPC resolvers and file import).
  */
 const ALLOWED_TAGS = [
   "p",
@@ -25,15 +26,17 @@ const ALLOWED_TAGS = [
   "a",
 ];
 
-const ALLOWED_ATTR = ["href", "target", "rel"];
-
 /** Sanitize untrusted HTML (editor output or imported files) before storing/rendering. */
 export function sanitizeHtml(dirty: string): string {
-  return DOMPurify.sanitize(dirty, {
-    ALLOWED_TAGS,
-    ALLOWED_ATTR,
-    // Force links to open safely.
-    ADD_ATTR: ["target"],
-    ALLOWED_URI_REGEXP: /^(?:https?|mailto):/i,
+  return sanitizeHtmlLib(dirty, {
+    allowedTags: ALLOWED_TAGS,
+    allowedAttributes: {
+      a: ["href", "target", "rel"],
+    },
+    // Only safe link schemes; everything else (javascript:, data:) is dropped.
+    allowedSchemes: ["http", "https", "mailto"],
+    allowedSchemesAppliedToAttributes: ["href"],
+    // Drop the contents of stripped script/style tags entirely, not just the tag.
+    disallowedTagsMode: "discard",
   });
 }
