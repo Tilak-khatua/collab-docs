@@ -70,7 +70,7 @@ export function Toolbar({ editor }: { editor: Editor }) {
   useEditorTick(editor);
 
   return (
-    <div className="sticky top-14 z-10 flex flex-wrap items-center gap-0.5 rounded-xl border border-[var(--color-line)] bg-[var(--color-paper)] p-1.5 shadow-sm">
+    <div className="sticky top-[4.25rem] z-10 flex flex-wrap items-center gap-0.5 rounded-xl border border-[var(--color-line)] bg-[var(--color-paper)]/90 p-1.5 shadow-[var(--shadow-card)] backdrop-blur">
       <Btn
         label="Bold"
         active={editor.isActive("bold")}

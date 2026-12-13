@@ -9,6 +9,15 @@ const SEEDED = [
   { email: "linus@collabdocs.dev", name: "Linus Torvalds" },
 ];
 
+function initials(name: string): string {
+  return name
+    .split(" ")
+    .map((p) => p[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+}
+
 export function LoginForm() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -43,17 +52,40 @@ export function LoginForm() {
   }
 
   return (
-    <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper)] p-6 shadow-sm">
+    <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper)] p-6 shadow-[var(--shadow-card)]">
+      <div className="space-y-2">
+        {SEEDED.map((u) => (
+          <button
+            key={u.email}
+            type="button"
+            disabled={busy}
+            onClick={() => void signIn(u.email)}
+            className="focus-ring flex w-full items-center gap-3 rounded-xl border border-[var(--color-line)] px-3 py-2.5 text-left transition hover:border-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]/50 disabled:opacity-50"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-accent-soft)] text-sm font-semibold text-[var(--color-accent)]">
+              {initials(u.name)}
+            </span>
+            <span className="min-w-0">
+              <span className="block text-sm font-medium text-[var(--color-ink)]">{u.name}</span>
+              <span className="block truncate text-xs text-[var(--color-muted)]">{u.email}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <div className="my-5 flex items-center gap-3 text-xs text-[var(--color-muted)]">
+        <span className="h-px flex-1 bg-[var(--color-line)]" />
+        or use an email
+        <span className="h-px flex-1 bg-[var(--color-line)]" />
+      </div>
+
       <form
         onSubmit={(e) => {
           e.preventDefault();
           void signIn(email);
         }}
-        className="space-y-3"
+        className="space-y-2.5"
       >
-        <label htmlFor="email" className="block text-sm font-medium">
-          Email
-        </label>
         <input
           id="email"
           type="email"
@@ -61,7 +93,8 @@ export function LoginForm() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="you@collabdocs.dev"
-          className="w-full rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm outline-none focus:border-[var(--color-accent)] focus:ring-2 focus:ring-[var(--color-accent-soft)]"
+          aria-label="Email"
+          className="focus-ring w-full rounded-xl border border-[var(--color-line)] bg-[var(--color-paper)] px-3.5 py-2.5 text-sm text-[var(--color-ink)] outline-none placeholder:text-[var(--color-muted)]"
         />
         {error && (
           <p role="alert" className="text-sm text-red-600">
@@ -71,31 +104,11 @@ export function LoginForm() {
         <button
           type="submit"
           disabled={busy || !email}
-          className="w-full rounded-lg bg-[var(--color-accent)] px-3 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-50"
+          className="focus-ring w-full rounded-xl bg-[var(--color-ink)] px-3 py-2.5 text-sm font-medium text-white transition hover:bg-[var(--color-ink-soft)] disabled:opacity-40"
         >
           {busy ? "Signing in…" : "Continue"}
         </button>
       </form>
-
-      <div className="mt-5 border-t border-[var(--color-line)] pt-4">
-        <p className="mb-2 text-xs font-medium uppercase tracking-wide text-[var(--color-muted)]">
-          Quick sign-in (demo accounts)
-        </p>
-        <div className="space-y-1.5">
-          {SEEDED.map((u) => (
-            <button
-              key={u.email}
-              type="button"
-              disabled={busy}
-              onClick={() => void signIn(u.email)}
-              className="flex w-full items-center justify-between rounded-lg border border-[var(--color-line)] px-3 py-2 text-left text-sm transition hover:bg-[var(--color-accent-soft)] disabled:opacity-50"
-            >
-              <span className="font-medium">{u.name}</span>
-              <span className="text-[var(--color-muted)]">{u.email}</span>
-            </button>
-          ))}
-        </div>
-      </div>
     </div>
   );
 }

@@ -33,7 +33,7 @@ export function DocumentEditor({ initialContent, editable, onChange }: Props) {
   return (
     <div className="space-y-3">
       {editable && editor && <Toolbar editor={editor} />}
-      <div className="rounded-xl border border-[var(--color-line)] bg-[var(--color-paper)] px-6 py-8 shadow-sm sm:px-10">
+      <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper)] px-7 py-10 shadow-[var(--shadow-card)] sm:px-12 sm:py-12">
         <EditorContent editor={editor} />
       </div>
     </div>

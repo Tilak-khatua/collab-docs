@@ -41,13 +41,13 @@ export function ShareDialog({ docId, collaborators, onClose }: Props) {
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper)] p-5 shadow-xl"
+        className="w-full max-w-md rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper)] p-5 shadow-[var(--shadow-lift)]"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-label="Share document"
       >
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold">Share document</h2>
+          <h2 className="font-display text-xl text-[var(--color-ink)]">Share document</h2>
           <button
             onClick={onClose}
             aria-label="Close"
@@ -70,13 +70,13 @@ export function ShareDialog({ docId, collaborators, onClose }: Props) {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="Add people by email"
-              className="min-w-0 flex-1 rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm outline-none focus:border-[var(--color-accent)] focus:ring-2 focus:ring-[var(--color-accent-soft)]"
+              placeholder="Add someone by email"
+              className="focus-ring min-w-0 flex-1 rounded-xl border border-[var(--color-line)] px-3.5 py-2 text-sm outline-none"
             />
             <select
               value={role}
               onChange={(e) => setRole(e.target.value as "viewer" | "editor")}
-              className="rounded-lg border border-[var(--color-line)] px-2 py-2 text-sm outline-none focus:border-[var(--color-accent)]"
+              className="focus-ring rounded-xl border border-[var(--color-line)] px-2 py-2 text-sm outline-none"
               aria-label="Access level"
             >
               <option value="viewer">Viewer</option>
@@ -91,7 +91,7 @@ export function ShareDialog({ docId, collaborators, onClose }: Props) {
           <button
             type="submit"
             disabled={share.isPending || !email}
-            className="inline-flex items-center gap-2 rounded-lg bg-[var(--color-accent)] px-3.5 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-50"
+            className="focus-ring inline-flex items-center gap-2 rounded-xl bg-[var(--color-ink)] px-4 py-2 text-sm font-medium text-white transition hover:bg-[var(--color-ink-soft)] disabled:opacity-50"
           >
             {share.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
             Share
@@ -99,9 +99,7 @@ export function ShareDialog({ docId, collaborators, onClose }: Props) {
         </form>
 
         <div className="mt-5">
-          <p className="mb-2 text-xs font-medium uppercase tracking-wide text-[var(--color-muted)]">
-            People with access
-          </p>
+          <p className="mb-2 text-sm font-medium text-[var(--color-ink-soft)]">People with access</p>
           {collaborators.length === 0 ? (
             <p className="text-sm text-[var(--color-muted)]">
               Only you have access so far.

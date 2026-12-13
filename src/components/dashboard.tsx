@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { FilePlus2, FileUp, Loader2, Trash2, Users } from "lucide-react";
+import { FilePlus2, FileUp, Loader2, Trash2 } from "lucide-react";
 import { trpc } from "@/trpc/client";
 
 function formatDate(d: Date): string {
@@ -12,6 +12,15 @@ function formatDate(d: Date): string {
     hour: "numeric",
     minute: "2-digit",
   }).format(new Date(d));
+}
+
+function initials(name: string): string {
+  return name
+    .split(" ")
+    .map((p) => p[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
 }
 
 export function Dashboard() {
@@ -56,20 +65,20 @@ export function Dashboard() {
   }
 
   return (
-    <div className="space-y-10">
-      {/* Action bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-12">
+      {/* Masthead */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">Your documents</h1>
-          <p className="text-sm text-[var(--color-muted)]">
-            Create a doc, or import a .txt, .md, or .docx file (max 2 MB).
+          <h1 className="font-display text-3xl text-[var(--color-ink)]">Your documents</h1>
+          <p className="mt-1.5 text-[15px] text-[var(--color-muted)]">
+            Start a new draft, or bring in a .txt, .md, or .docx file.
           </p>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={() => create.mutate({})}
             disabled={create.isPending}
-            className="inline-flex items-center gap-2 rounded-lg bg-[var(--color-accent)] px-3.5 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-50"
+            className="focus-ring inline-flex items-center gap-2 rounded-xl bg-[var(--color-ink)] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[var(--color-ink-soft)] disabled:opacity-50"
           >
             {create.isPending ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -81,7 +90,7 @@ export function Dashboard() {
           <button
             onClick={() => fileInput.current?.click()}
             disabled={uploading}
-            className="inline-flex items-center gap-2 rounded-lg border border-[var(--color-line)] bg-[var(--color-paper)] px-3.5 py-2 text-sm font-medium transition hover:bg-[var(--color-canvas)] disabled:opacity-50"
+            className="focus-ring inline-flex items-center gap-2 rounded-xl border border-[var(--color-line)] bg-[var(--color-paper)] px-4 py-2.5 text-sm font-medium text-[var(--color-ink-soft)] transition hover:border-[var(--color-accent)] disabled:opacity-50"
           >
             {uploading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -104,7 +113,7 @@ export function Dashboard() {
         </div>
       </div>
       {uploadError && (
-        <p role="alert" className="-mt-6 text-sm text-red-600">
+        <p role="alert" className="-mt-8 text-sm text-red-600">
           {uploadError}
         </p>
       )}
@@ -113,15 +122,15 @@ export function Dashboard() {
 
       {list.error && (
         <p role="alert" className="text-sm text-red-600">
-          Couldn’t load documents: {list.error.message}
+          Couldn’t load your documents: {list.error.message}
         </p>
       )}
 
       {list.data && (
         <>
-          <Section title="Owned by me">
+          <Section title="Yours">
             {list.data.owned.length === 0 ? (
-              <EmptyState text="No documents yet. Create your first one above." />
+              <EmptyState text="No documents yet — your first draft is one click away." />
             ) : (
               <Grid>
                 {list.data.owned.map((d) => (
@@ -129,9 +138,15 @@ export function Dashboard() {
                     key={d.id}
                     href={`/documents/${d.id}`}
                     title={d.title}
-                    meta={`Edited ${formatDate(d.updatedAt)}`}
+                    preview={d.preview}
+                    footer={
+                      <span className="text-xs text-[var(--color-muted)]">
+                        Edited {formatDate(d.updatedAt)}
+                      </span>
+                    }
                     onDelete={() => {
-                      if (confirm(`Delete “${d.title}”?`)) remove.mutate({ id: d.id });
+                      if (confirm(`Delete “${d.title}”? This can’t be undone here.`))
+                        remove.mutate({ id: d.id });
                     }}
                     deleting={remove.isPending && remove.variables?.id === d.id}
                   />
@@ -140,9 +155,9 @@ export function Dashboard() {
             )}
           </Section>
 
-          <Section title="Shared with me" icon={<Users className="h-4 w-4" />}>
+          <Section title="Shared with you">
             {list.data.shared.length === 0 ? (
-              <EmptyState text="Nothing shared with you yet." />
+              <EmptyState text="When someone shares a document with you, it shows up here." />
             ) : (
               <Grid>
                 {list.data.shared.map((d) => (
@@ -150,8 +165,16 @@ export function Dashboard() {
                     key={d.id}
                     href={`/documents/${d.id}`}
                     title={d.title}
-                    badge={d.role === "editor" ? "Editor" : "Viewer"}
-                    meta={`${d.ownerName} · ${formatDate(d.updatedAt)}`}
+                    preview={d.preview}
+                    badge={d.role === "editor" ? "Can edit" : "View only"}
+                    footer={
+                      <span className="flex items-center gap-2">
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--color-accent-soft)] text-[10px] font-semibold text-[var(--color-accent)]">
+                          {initials(d.ownerName)}
+                        </span>
+                        <span className="text-xs text-[var(--color-muted)]">{d.ownerName}</span>
+                      </span>
+                    }
                   />
                 ))}
               </Grid>
@@ -163,21 +186,13 @@ export function Dashboard() {
   );
 }
 
-function Section({
-  title,
-  icon,
-  children,
-}: {
-  title: string;
-  icon?: React.ReactNode;
-  children: React.ReactNode;
-}) {
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section>
-      <h2 className="mb-3 flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wide text-[var(--color-muted)]">
-        {icon}
-        {title}
-      </h2>
+      <div className="mb-4 flex items-center gap-3">
+        <h2 className="font-display text-lg text-[var(--color-ink-soft)]">{title}</h2>
+        <span className="h-px flex-1 bg-[var(--color-line)]" />
+      </div>
       {children}
     </section>
   );
@@ -185,44 +200,49 @@ function Section({
 
 function Grid({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">{children}</div>
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">{children}</div>
   );
 }
 
 function DocCard({
   href,
   title,
-  meta,
+  preview,
   badge,
+  footer,
   onDelete,
   deleting,
 }: {
   href: string;
   title: string;
-  meta: string;
+  preview: string;
   badge?: string;
+  footer: React.ReactNode;
   onDelete?: () => void;
   deleting?: boolean;
 }) {
   return (
-    <div className="group relative rounded-xl border border-[var(--color-line)] bg-[var(--color-paper)] p-4 shadow-sm transition hover:border-[var(--color-accent)] hover:shadow">
-      <a href={href} className="block">
+    <article className="group relative flex flex-col rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper)] p-5 shadow-[var(--shadow-card)] transition duration-200 hover:-translate-y-0.5 hover:border-[var(--color-accent)]/40 hover:shadow-[var(--shadow-lift)]">
+      <a href={href} className="focus-ring flex flex-1 flex-col rounded-lg">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="line-clamp-2 font-medium">{title}</h3>
+          <h3 className="font-display text-lg leading-snug text-[var(--color-ink)]">{title}</h3>
           {badge && (
-            <span className="shrink-0 rounded-full bg-[var(--color-accent-soft)] px-2 py-0.5 text-xs font-medium text-[var(--color-accent)]">
+            <span className="mt-0.5 shrink-0 rounded-full bg-[var(--color-accent-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-accent)]">
               {badge}
             </span>
           )}
         </div>
-        <p className="mt-6 text-xs text-[var(--color-muted)]">{meta}</p>
+        <p className="mt-2 line-clamp-3 min-h-[3.5rem] text-sm leading-relaxed text-[var(--color-muted)]">
+          {preview || "Empty document"}
+        </p>
       </a>
+      <div className="mt-4 border-t border-[var(--color-line)] pt-3">{footer}</div>
       {onDelete && (
         <button
           onClick={onDelete}
           disabled={deleting}
           aria-label="Delete document"
-          className="absolute right-3 top-3 hidden rounded-md p-1.5 text-[var(--color-muted)] transition hover:bg-red-50 hover:text-red-600 group-hover:block disabled:opacity-50"
+          className="absolute right-3 top-3 rounded-lg p-1.5 text-[var(--color-muted)] opacity-0 transition hover:bg-red-50 hover:text-red-600 focus-visible:opacity-100 group-hover:opacity-100 disabled:opacity-50"
         >
           {deleting ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -231,13 +251,13 @@ function DocCard({
           )}
         </button>
       )}
-    </div>
+    </article>
   );
 }
 
 function EmptyState({ text }: { text: string }) {
   return (
-    <div className="rounded-xl border border-dashed border-[var(--color-line)] bg-[var(--color-paper)] p-8 text-center text-sm text-[var(--color-muted)]">
+    <div className="rounded-2xl border border-dashed border-[var(--color-line)] bg-[var(--color-paper)]/50 p-10 text-center text-sm text-[var(--color-muted)]">
       {text}
     </div>
   );
@@ -245,11 +265,11 @@ function EmptyState({ text }: { text: string }) {
 
 function SkeletonGrid() {
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {Array.from({ length: 3 }).map((_, i) => (
         <div
           key={i}
-          className="h-24 animate-pulse rounded-xl border border-[var(--color-line)] bg-[var(--color-paper)]"
+          className="h-40 animate-pulse rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper)]"
         />
       ))}
     </div>

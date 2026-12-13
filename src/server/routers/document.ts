@@ -10,6 +10,16 @@ import { protectedProcedure, router } from "../trpc";
 const titleSchema = z.string().trim().min(1, "Title is required").max(200);
 const idSchema = z.string().uuid();
 
+/** Plain-text preview of document HTML for dashboard cards. */
+function excerpt(html: string, max = 140): string {
+  const text = html
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&[a-z]+;/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return text.length > max ? `${text.slice(0, max).trimEnd()}…` : text;
+}
+
 /** Load a document with its owner + shares, resolve the caller's access, or throw. */
 async function loadWithAccess(docId: string, userId: string) {
   const doc = await db.query.documents.findFirst({
@@ -41,10 +51,11 @@ async function loadWithAccess(docId: string, userId: string) {
 export const documentRouter = router({
   /** Dashboard data: documents I own + documents shared with me. */
   list: protectedProcedure.query(async ({ ctx }) => {
-    const owned = await db
+    const ownedRows = await db
       .select({
         id: documents.id,
         title: documents.title,
+        content: documents.content,
         updatedAt: documents.updatedAt,
       })
       .from(documents)
@@ -55,6 +66,7 @@ export const documentRouter = router({
       .select({
         id: documents.id,
         title: documents.title,
+        content: documents.content,
         updatedAt: documents.updatedAt,
         role: documentShares.role,
         ownerName: users.name,
@@ -66,7 +78,10 @@ export const documentRouter = router({
       .where(and(eq(documentShares.userId, ctx.user.id), isNull(documents.deletedAt)))
       .orderBy(desc(documents.updatedAt));
 
-    return { owned, shared: sharedRows };
+    return {
+      owned: ownedRows.map(({ content, ...d }) => ({ ...d, preview: excerpt(content) })),
+      shared: sharedRows.map(({ content, ...d }) => ({ ...d, preview: excerpt(content) })),
+    };
   }),
 
   /** Full document for the editor, plus the caller's access + collaborator list. */

@@ -33,3 +33,4 @@ npm-debug.log*
 .claude/
 .idea/
 .vscode/
+AGENTS.md
