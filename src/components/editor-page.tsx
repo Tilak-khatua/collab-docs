@@ -136,6 +136,14 @@ function EditorView({ doc }: { doc: DocData }) {
         editable={canEdit}
         onChange={canEdit ? onChange : undefined}
       />
+
+      {canManage && shareOpen && (
+        <ShareDialog
+          docId={doc.id}
+          collaborators={doc.collaborators}
+          onClose={() => setShareOpen(false)}
+        />
+      )}
     </div>
   );
 }
