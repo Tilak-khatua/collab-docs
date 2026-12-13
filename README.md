@@ -25,6 +25,7 @@ Google-Docs feature.
   shared docs show the access badge.
 - **Auth** — lightweight: three seeded demo accounts, pick-and-sign-in, session
   stored in a signed, httpOnly JWT cookie.
+- **Export** — download any document as Markdown, or print/save it as PDF.
 
 ### Seeded accounts
 
@@ -127,12 +128,13 @@ sanitized before it is stored. Limit: 2 MB.
 npm test
 ```
 
-Covers the two pieces of logic most worth protecting:
+Covers the logic most worth protecting (21 tests):
 
 - **`tests/access.test.ts`** — the access-control resolver (owner / editor /
   viewer / no-access), the single source of truth for permissions.
 - **`tests/import-file.test.ts`** — file import + HTML sanitization, including
   an XSS-defense case (a `<script>`/`onerror` payload is stripped).
+- **`tests/html-to-markdown.test.ts`** — the HTML→Markdown export serializer.
 
 See `ARCHITECTURE.md` for design decisions and tradeoffs, and `AI_NOTES.md` for
 the AI-assisted workflow.

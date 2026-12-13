@@ -1,0 +1,16 @@
+Walkthrough video (3–5 min)
+===========================
+
+URL: <paste your unlisted Loom or YouTube link here>
+
+Suggested flow to record:
+1. Sign in as Ada (seeded demo account) → dashboard: "Yours" vs "Shared with you".
+2. Open "Welcome to Collab Docs" → show rich-text editing (bold / italic /
+   underline / headings / lists) and inline autosave.
+3. Create a new document and/or import a .txt / .md / .docx file.
+4. Share a document with Grace (Editor vs Viewer) from the Share dialog.
+5. In a second window, sign in as Grace → show the shared doc and the
+   viewer read-only enforcement.
+6. Export a document to Markdown / PDF.
+7. Mention what was intentionally deprioritized (real-time collaborative editing)
+   and how AI supported the build (see AI_NOTES.md).

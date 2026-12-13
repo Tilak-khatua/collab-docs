@@ -38,8 +38,11 @@
 - Sharing: owner grants/revokes Viewer or Editor access by email; dashboard
   separates owned vs shared; role badges shown; read-only enforced for viewers.
 - Lightweight seeded-account auth with signed httpOnly JWT session.
+- Export (stretch): download any document as Markdown or print/save as PDF.
 - Validation + error/empty/loading states across the UI.
-- Passing: `tsc --noEmit`, `npm test` (13 tests), `next build`.
+- Verified live end to end against a Neon Postgres database (sign-in, autosave,
+  sharing round-trip, viewer read-only, export).
+- Passing: `tsc --noEmit`, `npm test` (21 tests), `next build`.
 
 ## What is incomplete / deliberately deprioritized
 
@@ -47,9 +50,6 @@
   and access are modeled correctly; autosave is last-write-wins. This was the
   intentional big scope cut — see `ARCHITECTURE.md`.
 - **Full auth** (signup/passwords) — seeded accounts instead.
-- **Live-DB runtime verification** — the code builds, type-checks, and unit-tests
-  pass; the end-to-end click-through against a live Postgres is the final step at
-  deploy time (needs a Neon `DATABASE_URL`). See `AI_NOTES.md`.
 
 ## What I'd build next with 2–4 more hours
 
@@ -57,4 +57,4 @@
    database.
 2. Presence / "who's viewing" indicators.
 3. Document version history (soft-delete + timestamps already in place).
-4. Export to Markdown / PDF.
+4. Commenting / suggestion mode.

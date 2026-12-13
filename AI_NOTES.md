@@ -51,11 +51,9 @@
   server-side (client never trusted) and that both import and content-save paths
   sanitize HTML.
 
-### Not yet verified (stated honestly)
+### Verified live against a real database
 
-- **Live runtime against a real database.** Everything that needs a Postgres
-  connection (sign-in, CRUD, sharing round-trip, upload) is written and typed but
-  not yet exercised against a live DB, because that needs a Neon `DATABASE_URL`.
-  The verification plan is: set `DATABASE_URL` + `AUTH_SECRET`, run
-  `npm run db:setup`, then click through the two-user sharing flow — this is the
-  final step before/at deployment.
+Migrated + seeded a Neon Postgres database and clicked through the whole product
+in the browser: sign-in → dashboard (owned vs shared split) → open document →
+live edit with autosave persisting to Neon → share dialog (collaborator list,
+roles) → viewer read-only enforcement → Markdown export. All behaved as intended.
