@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
 import { ArrowLeft, Check, Loader2, Lock, Share2 } from "lucide-react";
 import { DocumentEditor } from "./editor";
+import { ExportMenu } from "./export-menu";
 import { ShareDialog } from "./share-dialog";
 import { trpc } from "@/trpc/client";
 import type { RouterOutputs } from "@/trpc/types";
@@ -47,6 +48,7 @@ export function EditorPage({ id }: { id: string }) {
 function EditorView({ doc }: { doc: DocData }) {
   const utils = trpc.useUtils();
   const [title, setTitle] = useState(doc.title);
+  const [html, setHtml] = useState(doc.content);
   const [status, setStatus] = useState<SaveStatus>("idle");
   const [shareOpen, setShareOpen] = useState(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -60,11 +62,12 @@ function EditorView({ doc }: { doc: DocData }) {
   });
 
   const onChange = useCallback(
-    (html: string) => {
+    (next: string) => {
+      setHtml(next);
       setStatus("saving");
       if (saveTimer.current) clearTimeout(saveTimer.current);
       saveTimer.current = setTimeout(() => {
-        updateContent.mutate({ id: doc.id, content: html });
+        updateContent.mutate({ id: doc.id, content: next });
       }, 800);
     },
     [doc.id, updateContent],
@@ -107,6 +110,8 @@ function EditorView({ doc }: { doc: DocData }) {
         />
 
         <SaveIndicator status={status} canEdit={canEdit} />
+
+        <ExportMenu title={title} html={html} />
 
         {canManage && (
           <button
